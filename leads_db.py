@@ -70,7 +70,7 @@ def is_gap_event(event_type: str, answer: str | None) -> bool:
         or "unrelated to" in ans_lower
         or "not sure about that" in ans_lower
         or "can't provide" in ans_lower
-        or "would you like someone from our clinic to call you back" in ans_lower
+        or "would you like someone from our team to call you back" in ans_lower
     )
 
 
@@ -562,7 +562,7 @@ def export_leads_csv(clinic_id):
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
-        "Name", "Phone", "Email", "Treatment", "Time", "Patient Type", "Note",
+        "Name", "Phone", "Email", "Enquiry Type", "Time", "Contact / Timeframe", "Note",
         "Consent Given", "Consent Time", "Consent Version", "Status", "Date"
     ])
 

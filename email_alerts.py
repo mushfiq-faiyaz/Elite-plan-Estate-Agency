@@ -32,7 +32,7 @@ def send_lead_alert(clinic_email, lead_data):
         print("❌ RESEND_API_KEY not set")
         return False
 
-    name = _e(lead_data.get("name") or lead_data.get("first_name") or "Patient Enquiry")
+    name = _e(lead_data.get("name") or lead_data.get("first_name") or "Property Enquiry")
     treatment = _e(lead_data.get("treatment") or "Not specified")
     contact = _e(lead_data.get("phone") or lead_data.get("email") or lead_data.get("contact") or "")
     contact_type = _e(lead_data.get("contact_type") or ("Email" if "@" in contact else "Phone"))
@@ -41,9 +41,9 @@ def send_lead_alert(clinic_email, lead_data):
     created = _e(lead_data.get("created_at") or "")
     note = _e(lead_data.get("note") or lead_data.get("notes") or "")
 
-    subj_name = (lead_data.get("name") or lead_data.get("first_name") or "Patient")[:80]
+    subj_name = (lead_data.get("name") or lead_data.get("first_name") or "Visitor")[:80]
     subj_treat = (lead_data.get("treatment") or "Enquiry")[:80]
-    subject = f"🦷 New Patient Lead: {subj_name} — {subj_treat}"
+    subject = f"🏡 New Property Enquiry: {subj_name} — {subj_treat}"
 
     note_html = ""
     if note:
@@ -81,7 +81,7 @@ def send_lead_alert(clinic_email, lead_data):
     html = f"""
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:0;background:{body_bg};">
       <div style="background:{header_bg};padding:24px 20px;text-align:center;border-radius:12px 12px 0 0;">
-        <h2 style="color:{header_title};margin:0;font-size:20px;font-weight:700;letter-spacing:0.3px;">New Patient Enquiry</h2>
+        <h2 style="color:{header_title};margin:0;font-size:20px;font-weight:700;letter-spacing:0.3px;">New Property Enquiry</h2>
         <p style="color:{header_subtitle};margin:6px 0 0;font-size:12px;">Captured via your AI Assistant</p>
       </div>
       <div style="background:{card_bg};padding:24px 20px;border-radius:0 0 12px 12px;border:1px solid #eaeaea;border-top:none;">
@@ -95,7 +95,7 @@ def send_lead_alert(clinic_email, lead_data):
             <td style="padding:10px 0;color:#111;">{contact} <span style="color:#888;font-size:12px;">({contact_type})</span></td>
           </tr>
           <tr>
-            <td style="padding:10px 0;color:#888;vertical-align:top;"><strong>Treatment</strong></td>
+            <td style="padding:10px 0;color:#888;vertical-align:top;"><strong>Enquiry Type</strong></td>
             <td style="padding:10px 0;color:#111;">{treatment}</td>
           </tr>{time_html}{source_html}{note_html}
           <tr>
@@ -104,7 +104,7 @@ def send_lead_alert(clinic_email, lead_data):
           </tr>
         </table>
         <div style="margin-top:24px;padding-top:16px;border-top:1px solid #eee;font-size:11px;color:#aaa;text-align:center;">
-          Log in to your clinic portal to view and manage this enquiry.
+          Log in to your agency portal to view and manage this enquiry.
         </div>
       </div>
     </div>

@@ -9,9 +9,9 @@
     let l = k_cfg.publicToken || "";
     const CONSENT_VERSION = "v2.0";
     const NOTICE_STORAGE_KEY = "ranfie_notice_v2_seen";
-    let i = "Clinic Assistant";
-    let a = ["Treatment Pricing", "Emergency Dentist", "Opening Hours"];
-    let s = "Hi! Ask me about treatments, prices or opening hours.";
+    let i = "Maple Key Estates";
+    let a = ["Our Fees", "Free Valuation", "Opening Hours"];
+    let s = "Hi! Ask me anything about buying, selling, renting, letting, our fees or opening hours.";
     let c = "#1A1A1A";
     let d = "#B8860B";
     let p = "#ffffff";
@@ -20,25 +20,25 @@
     let clinicPhone = "";
     let clinicEmail = "";
     let logoUrl = null;
-    let openDays = [1, 2, 3, 4, 5];
-    let openHour = 8;
-    let closeHour = 18;
-    let bubbleOpenText = "Got a question? Ask me 👋";
+    let openDays = [1, 2, 3, 4, 5, 6];
+    let openHour = 9;
+    let closeHour = 17;
+    let bubbleOpenText = "Got a property question? Ask me 👋";
     let bubbleClosedText = "We’re closed, but I can help now";
     let preparedByLabel = "Prepared by RanFie";
     let limitTitle = "You've reached today's chat limit.";
-    let limitSubtext = "If you need assistance in the meantime, our practice is available to help:";
+    let limitSubtext = "If you need assistance in the meantime, our team is available to help:";
     let emergencyCfg = {
         number: "999",
-        urgent_label: "NHS 111",
-        urgent_number: "111",
-        card_title: "Dental Emergency",
-        card_text: "Call 999 or go to A&E only for trouble breathing or swallowing, serious swelling, or heavy bleeding that won't stop. For other urgent problems, including a knocked-out tooth, call the clinic or NHS 111.",
-        form_title: "🚨 Need emergency dental care?",
-        form_text: "Please call the clinic directly or call NHS 111 for urgent advice:",
-        form_note: "Call 999 only for life-threatening problems like trouble breathing or heavy bleeding.",
-        consent_text: "Emergency? Call 999.",
-        footer_text: "Emergency? 999"
+        urgent_label: "Gas 0800 111 999",
+        urgent_number: "0800111999",
+        card_title: "Urgent Property Emergency",
+        card_text: "For a smell of gas, leave the property immediately and call the National Gas Emergency Service on 0800 111 999. For fire or danger to life, call 999. For a power cut, call 105. For a serious water leak, turn off the stopcock if safe and call us on 020 7946 0321.",
+        form_title: "🚨 Urgent property emergency?",
+        form_text: "Smell of gas: leave the property and call 0800 111 999. Fire or danger to life: call 999. Managed repairs:",
+        form_note: "Gas smell: 0800 111 999 · Fire or danger to life: 999 · Power cut: 105.",
+        consent_text: "Gas smell: 0800 111 999 · Fire/life danger: 999.",
+        footer_text: "Gas: 0800 111 999 · Emergency: 999"
     };
     new URLSearchParams(window.location.search).get("demo");
     let h = k_cfg.privacyUrl || "https://ranfie.com/privacy/";
@@ -204,7 +204,7 @@
     }
     const q = document.createElement("div");
     q.id = "lr-widget-container";
-    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${renderHeaderLogo()}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Clinic closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge" id="lr-consent-badge">${H(preparedByLabel)}</div>\n                    <p class="lr-consent-text" id="lr-consent-text">AI assistant, not medical advice. Please don't share personal or health details. ${H(emergencyCfg.consent_text)} Chats are saved for up to 90 days and can be seen by practice staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-book-visit" class="lr-quick-tool-btn" title="Book Visit" aria-label="Book Visit">${_}<span>Book Visit</span></button>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text" id="lr-footer-warning">AI assistant · Confirm prices with clinic · ${H(emergencyCfg.footer_text)}</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
+    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${renderHeaderLogo()}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Office closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge" id="lr-consent-badge">${H(preparedByLabel)}</div>\n                    <p class="lr-consent-text" id="lr-consent-text">AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. ${H(emergencyCfg.consent_text)} Chats are saved for up to 90 days and can be seen by agency staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-book-visit" class="lr-quick-tool-btn" title="Book or Enquire" aria-label="Book or Enquire">${_}<span>Book / Enquire</span></button>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text" id="lr-footer-warning">AI assistant · Confirm availability &amp; bookings with our team · ${H(emergencyCfg.footer_text)}</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
     document.body.appendChild(q);
     const O = document.getElementById("lr-chat-btn");
     const W = document.getElementById("lr-chat-window");
@@ -320,7 +320,7 @@
             }
             const statusTextEl = document.querySelector(".lr-status-text");
             if (statusTextEl) {
-                statusTextEl.textContent = isOpenNow ? "Open now · Replies instantly" : "Clinic closed · Assistant replies instantly";
+                statusTextEl.textContent = isOpenNow ? "Open now · Replies instantly" : "Office closed · Assistant replies instantly";
             }
             const statusDot = document.querySelector(".lr-status-dot");
             if (statusDot) {
@@ -337,9 +337,9 @@
         if (e.emergency) {
             emergencyCfg = Object.assign({}, emergencyCfg, e.emergency);
             const cText = document.getElementById("lr-consent-text");
-            if (cText) cText.textContent = `AI assistant, not medical advice. Please don't share personal or health details. ${emergencyCfg.consent_text} Chats are saved for up to 90 days and can be seen by practice staff.`;
+            if (cText) cText.textContent = `AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. ${emergencyCfg.consent_text} Chats are saved for up to 90 days and can be seen by agency staff.`;
             const fWarn = document.getElementById("lr-footer-warning");
-            if (fWarn) fWarn.textContent = `AI assistant · Confirm prices with clinic · ${emergencyCfg.footer_text}`;
+            if (fWarn) fWarn.textContent = `AI assistant · Confirm availability & bookings with our team · ${emergencyCfg.footer_text}`;
         }
         if (e.portal && e.portal.prepared_by_label) {
             preparedByLabel = e.portal.prepared_by_label;
@@ -532,8 +532,8 @@
         html += `<p style="margin: 0 0 8px 0; font-weight: 500; line-height: 1.5;">${H(limitTitle)} Please try again after <strong>${H(resetInfo.timeStr)}</strong> (in ${H(resetInfo.timeLeft)}).</p>`;
         html += `<p style="margin: 0 0 10px 0; font-size: 13px; opacity: 0.9; line-height: 1.4;">${H(limitSubtext)}</p>`;
         html += `<div class="lr-contact-actions" style="margin-top: 8px;">`;
-        html += `<a href="${j("tel:" + cleanPhone)}" class="lr-contact-btn">📞 Call Clinic</a>`;
-        html += `<a href="${j("mailto:" + clinicEmail)}" class="lr-contact-btn">✉️ Email Clinic</a>`;
+        html += `<a href="${j("tel:" + cleanPhone)}" class="lr-contact-btn">📞 Call Office</a>`;
+        html += `<a href="${j("mailto:" + clinicEmail)}" class="lr-contact-btn">✉️ Email Office</a>`;
         html += `</div>`;
         html += `</div>`;
         html += `<div class="lr-msg-footer">${renderTimestampHtml(timeStr || pe())}</div>`;
@@ -1190,14 +1190,14 @@
         const phoneIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
         const crossIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
         const alertIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-        const rawTitle = String(emergencyCfg.card_title || "Dental Emergency").replace(/^[\s\u26A0\uFE0F\uD83D\uDEA8]+/, "").trim() || "Dental Emergency";
+        const rawTitle = String(emergencyCfg.card_title || "Urgent Property Emergency").replace(/^[\s\u26A0\uFE0F\uD83D\uDEA8]+/, "").trim() || "Urgent Property Emergency";
 
         const mainBtn = isOpen
-            ? `<a href="${clinicHref}" class="lr-em-card-btn lr-em-card-btn-main">${phoneIcon}<span>Call Clinic</span></a>`
+            ? `<a href="${clinicHref}" class="lr-em-card-btn lr-em-card-btn-main">${phoneIcon}<span>Call Office</span></a>`
             : `<a href="${urgentHref}" class="lr-em-card-btn lr-em-card-btn-main">${crossIcon}<span>${H(emergencyCfg.urgent_label)}</span></a>`;
         const subLeftBtn = isOpen
             ? `<a href="${urgentHref}" class="lr-em-card-btn lr-em-card-btn-sub">${crossIcon}<span>${H(emergencyCfg.urgent_label)}</span></a>`
-            : `<a href="${clinicHref}" class="lr-em-card-btn lr-em-card-btn-sub">${phoneIcon}<span>Call Clinic</span></a>`;
+            : `<a href="${clinicHref}" class="lr-em-card-btn lr-em-card-btn-sub">${phoneIcon}<span>Call Office</span></a>`;
         const subRightBtn = `<a href="${emergencyHref}" class="lr-em-card-btn lr-em-card-btn-999"><span>${H(emergencyCfg.number)}</span></a>`;
 
         return `<div class="lr-emergency-card">
@@ -1246,8 +1246,8 @@
     }
     const fe = {
         "book appointment": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
-        "treatment pricing": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c0-5.333-8-5.333-8 0"></path><path d="M10 7v14"></path><path d="M6 21h12"></path><path d="M6 13h10"></path></svg>',
-        "emergency dentist": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8h-2v3h-3v2h3v3h2v-3h3v-2h-3V8z"></path><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10"></path></svg>',
+        "our fees": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c0-5.333-8-5.333-8 0"></path><path d="M10 7v14"></path><path d="M6 21h12"></path><path d="M6 13h10"></path></svg>',
+        "free valuation": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
         "opening hours": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
         default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>'
     };
@@ -1482,10 +1482,10 @@
     });
     J.addEventListener("pointerdown", _stopInputGlow);
     const _inputHints = [
-        "Ask about treatments or prices...",
-        "Ask about opening hours...",
-        "Ask about dental emergencies...",
-        "Ask a dental question..."
+        "Ask about selling or valuations...",
+        "Ask about buying or viewings...",
+        "Ask about renting or landlord fees...",
+        "Ask about opening hours..."
     ];
     let _currHintIdx = 0;
     if (!J.disabled && !J.value.length) {
@@ -1636,7 +1636,7 @@
         c.className = "lr-msg bot";
         c.innerHTML = `
             <div class="lr-skeleton-inner">
-                <div class="lr-agentic-status">${$e("Searching")} <span>Searching clinic docs...</span></div>
+                <div class="lr-agentic-status">${$e("Searching")} <span>Searching agency docs...</span></div>
                 <div class="lr-skeleton-line"></div>
                 <div class="lr-skeleton-line"></div>
                 <div class="lr-skeleton-line"></div>
@@ -1698,7 +1698,7 @@
         function I() {
             if (genId !== _generationId) return;
             const t = pe();
-            const n = p.trim() === "" ? `I'm sorry, I'm having trouble answering that right now. Please contact our clinic directly on ${clinicPhone} or email ${clinicEmail}.` : p;
+            const n = p.trim() === "" ? `I'm sorry, I'm having trouble answering that right now. Please contact our office directly on ${clinicPhone} or email ${clinicEmail}.` : p;
             w.push({
                 role: "assistant",
                 content: n,
@@ -1713,7 +1713,7 @@
             }));
             let r = false;
             const o = e.toLowerCase();
-            const l = /price|cost|how much|fee|invisalign|whitening|implant|braces|veneer|check-up|checkup|hygiene|root canal|filling|crown|bridge/i.test(o);
+            const l = /price|cost|how much|fee|valuation|commission|deposit|letting|management|epc/i.test(o);
             !l || n.includes("I don't have that information") || $ || g.emergency || g.booking_intent || (r = true);
             if (g.emergency) {
                 c.classList.add("lr-msg-emergency");
@@ -1730,7 +1730,7 @@
             } else {
                 ie();
             }
-            const isBookingOrCallback = /\b(call\s*back|call\s+me(\s+back)?|request\s+a\s+call\s*back|speak\s+to\s+someone|leave\s+(my\s+)?details|contact\s+me|wanna\s+book|want\s+to\s+book|book\s+(an?\s+)?appointment|book\s+(a\s+)?visit|book\s+online|book\s+now|make\s+an?\s+appointment|schedule\s+an?\s+appointment)\b/i.test(e);
+            const isBookingOrCallback = /\b(call\s*back|call\s+me(\s+back)?|request\s+a\s+call\s*back|speak\s+to\s+someone|leave\s+(my\s+)?details|contact\s+me|wanna\s+book|want\s+to\s+book|book\s+(an?\s+)?(viewing|valuation|appointment)|request\s+(an?\s+)?(viewing|valuation)|book\s+(a\s+)?visit|book\s+online|book\s+now|make\s+an?\s+appointment|schedule\s+an?\s+(viewing|appointment))\b/i.test(e);
 
             if (_msgQueue.length === 0 && !g.emergency && !$ && (g.booking_intent || g.callback_intent || isBookingOrCallback)) {
                 setTimeout(() => {
@@ -1827,7 +1827,7 @@
             if (genId !== _generationId || (err && err.name === "AbortError")) return;
             console.error(err);
             const errTime = pe();
-            const errText = `I'm sorry, I'm having trouble connecting right now. Please contact our clinic directly on ${clinicPhone} or email ${clinicEmail}.`;
+            const errText = `I'm sorry, I'm having trouble connecting right now. Please contact our office directly on ${clinicPhone} or email ${clinicEmail}.`;
             c.innerHTML = `<div class="lr-msg-text" style="color:red;">${errText}</div><div class="lr-msg-footer">${renderTimestampHtml(errTime)}</div>`;
             w.push({
                 role: "assistant",
@@ -1845,7 +1845,7 @@
         const row = document.createElement("div");
         row.className = "lr-msg-row bot";
         row.id = "lr-booking-choice-card";
-        row.innerHTML = F + `<div class="lr-msg bot" style="max-width: 100%; width: 100%;"><div class="lr-booking-prompt" style="margin-top:0; padding-top:0; border-top:none; padding-bottom:0;"><div class="lr-booking-text">How would you like to book? You can book online or send a booking request and the clinic will confirm your time.</div><div class="lr-booking-actions"><a href="${j(bookingLink)}" target="_blank" rel="noopener noreferrer" class="lr-btn-prompt-yes" style="text-decoration:none; text-align:center; display:inline-flex; align-items:center; justify-content:center;" onclick="dismissBookingChoice()">Book online</a><button type="button" class="lr-btn-prompt-no" onclick="chooseClinicContact()">Ask the clinic to contact me</button></div></div></div>`;
+        row.innerHTML = F + `<div class="lr-msg bot" style="max-width: 100%; width: 100%;"><div class="lr-booking-prompt" style="margin-top:0; padding-top:0; border-top:none; padding-bottom:0;"><div class="lr-booking-text">How would you like to proceed? You can book online or send a request and our team will contact you to confirm.</div><div class="lr-booking-actions"><a href="${j(bookingLink)}" target="_blank" rel="noopener noreferrer" class="lr-btn-prompt-yes" style="text-decoration:none; text-align:center; display:inline-flex; align-items:center; justify-content:center;" onclick="dismissBookingChoice()">Book online</a><button type="button" class="lr-btn-prompt-no" onclick="chooseClinicContact()">Ask the team to contact me</button></div></div></div>`;
         const spacer = G.querySelector(".lr-spacer");
         spacer ? G.insertBefore(row, spacer) : G.appendChild(row);
         G.scrollTop = row.offsetTop - 20;
@@ -1887,7 +1887,7 @@
         Ee = 1;
         Se = {};
         Te = null;
-        xe("Let's get your booking request started, the clinic will contact you to confirm your appointment time. What's your first name?");
+        xe("Let's get your enquiry started — our team will contact you to confirm any viewing or valuation. What's your first name?");
         setTimeout(() => {
             Ie("name")
         }, 600)
@@ -1946,11 +1946,10 @@
         toggleContactInput(m);
     };
     let ke_treatments = [
-        { val: "Invisalign", label: "Invisalign" },
-        { val: "Whitening", label: "Teeth Whitening" },
-        { val: "Veneers", label: "Veneers" },
-        { val: "Implants", label: "Dental Implants" },
-        { val: "Check-up", label: "Routine Check-up" },
+        { val: "Free Sales Valuation", label: "Free Sales Valuation" },
+        { val: "Free Rental Valuation", label: "Free Rental Valuation" },
+        { val: "Property Viewing", label: "Property Viewing" },
+        { val: "Help with Letting", label: "Help with Letting" },
         { val: "Other", label: "Other" }
     ];
 
@@ -2015,7 +2014,7 @@
         if (input) input.value = val || "";
         const labelSpan = document.getElementById("lr-treatment-label");
         if (labelSpan) {
-            const displayLabel = val ? (label || val) : "Treatment...";
+            const displayLabel = val ? (label || val) : "Select enquiry type...";
             labelSpan.textContent = displayLabel;
             if (val) {
                 labelSpan.classList.add("has-value");
@@ -2087,7 +2086,7 @@
                 document.activeElement.blur();
             }
             const curLabel = getTreatmentLabel(Se.treatment) || "";
-            let optionsHtml = `<button type="button" class="lr-treatment-option ${!Se.treatment?'is-selected':''}" data-val="" onclick="selectTreatment('', 'Treatment...')">
+            let optionsHtml = `<button type="button" class="lr-treatment-option ${!Se.treatment?'is-selected':''}" data-val="" onclick="selectTreatment('', 'Select enquiry type...')">
                 <span class="lr-treatment-option-name">None / Not sure yet</span>
                 <span class="lr-treatment-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
             </button>`;
@@ -2102,7 +2101,7 @@
             o += `\n                <div class="lr-error-text" id="lr-step-error">Please select your timeframe.</div>
                 <div class="lr-custom-select-wrap" id="lr-treatment-wrap">
                     <button type="button" class="lr-step-input lr-custom-select-trigger" id="lr-treatment-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleTreatmentPicker(event)">
-                        <span class="lr-custom-select-label ${curLabel?'has-value':''}" id="lr-treatment-label">${curLabel ? H(curLabel) : 'Treatment...'}</span>
+                        <span class="lr-custom-select-label ${curLabel?'has-value':''}" id="lr-treatment-label">${curLabel ? H(curLabel) : 'Select enquiry type...'}</span>
                         <svg class="lr-custom-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <input type="hidden" id="lr-treatment" value="${H(Se.treatment||'')}">
@@ -2110,7 +2109,7 @@
                     <div class="lr-treatment-picker-menu" id="lr-treatment-menu" role="listbox">
                         <div class="lr-picker-handle"></div>
                         <div class="lr-picker-header">
-                            <span class="lr-picker-title">Select Treatment</span>
+                            <span class="lr-picker-title">How can we help?</span>
                             <button type="button" class="lr-picker-close-btn" onclick="closeTreatmentPicker()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
                         </div>
                         <div class="lr-treatment-options-list">
@@ -2125,7 +2124,7 @@
                     <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Next few weeks'?'is-selected':''}" data-val="Next few weeks" onclick="selectTimeframe('Next few weeks')"><span class="lr-dot-green"></span> Next few weeks</button>
                     <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Just researching'?'is-selected':''}" data-val="Just researching" onclick="selectTimeframe('Just researching')"><span class="lr-dot-grey"></span> Just researching</button>
                 </div>
-                <div id="lr-emergency-box" class="lr-emergency-box" style="display:${Se.urgency==='Emergency'?'block':'none'};"><div style="font-size:12.5px; font-weight:700; color:#ef4444; margin-bottom:4px;">${H(emergencyCfg.form_title)}</div><div style="font-size:12px; line-height:1.4; opacity:0.85; margin-bottom:8px;">${H(emergencyCfg.form_text)}</div><div class="lr-emergency-actions"><a href="tel:${H(clinicPhone.replace(/\s+/g,''))}" class="lr-emergency-btn lr-emergency-call-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Clinic</span></span><span class="lr-em-btn-sub">${H(clinicPhone)}</span></a><a href="tel:${H(emergencyCfg.urgent_number)}" class="lr-emergency-btn lr-emergency-nhs-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>${H(emergencyCfg.urgent_label)}</span></span><span class="lr-em-btn-sub">Urgent Advice</span></a></div><div class="lr-emergency-999-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lr-emergency-999-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${H(emergencyCfg.form_note)}</span></div></div>
+                <div id="lr-emergency-box" class="lr-emergency-box" style="display:${Se.urgency==='Emergency'?'block':'none'};"><div style="font-size:12.5px; font-weight:700; color:#ef4444; margin-bottom:4px;">${H(emergencyCfg.form_title)}</div><div style="font-size:12px; line-height:1.4; opacity:0.85; margin-bottom:8px;">${H(emergencyCfg.form_text)}</div><div class="lr-emergency-actions"><a href="tel:${H(clinicPhone.replace(/\s+/g,''))}" class="lr-emergency-btn lr-emergency-call-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Office</span></span><span class="lr-em-btn-sub">${H(clinicPhone)}</span></a><a href="tel:${H(emergencyCfg.urgent_number)}" class="lr-emergency-btn lr-emergency-nhs-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>${H(emergencyCfg.urgent_label)}</span></span><span class="lr-em-btn-sub">Gas Emergency</span></a></div><div class="lr-emergency-999-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lr-emergency-999-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${H(emergencyCfg.form_note)}</span></div></div>
                 <div class="lr-step-actions">
                     <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>
                     <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>
@@ -2149,8 +2148,8 @@
                 n += `<option value="${a}" ${r===a?"selected":""}>${a}</option>`
             }
             const i = Se.customTime || "";
-            o += `\n                <div class="lr-error-text" id="lr-step-error">Please select a day and time.</div>\n                <select id="lr-step-day" class="lr-step-input">${n}</select>\n                <select id="lr-step-time" class="lr-step-input">\n                    <option value="Morning" ${l==="Morning"?"selected":""}>Morning (8am - 12pm)</option>\n                    <option value="Afternoon" ${l==="Afternoon"?"selected":""}>Afternoon (12pm - 4pm)</option>\n                    <option value="Evening" ${l==="Evening"?"selected":""}>Evening (4pm - 6pm)</option>\n                </select>\n                <input type="text" id="lr-custom-time" class="lr-step-input" placeholder="Or type a specific time (e.g., Next Tuesday at 3pm)" value="${H(i)}">\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`
-        } else e === "note" ? o += `\n                <div class="lr-step-title" style="margin-bottom: 12px; font-weight: normal; font-size: 14px;">Anything else you'd like us to know?</div>\n                <textarea id="lr-note-input" class="lr-step-input" maxlength="250" placeholder="Optional: Allergies, nervous patient, accessibility needs..." rows="3">${H(t)}</textarea>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-skip" onclick="skipNoteStep()">Skip</button>\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                </div>` : e === "review" && (o += `\n                <div class="lr-step-title" style="margin-bottom: 16px;">Please review your booking request (the clinic will confirm your time):</div>\n                <div style="margin-bottom: 16px;">\n                    <div class="lr-review-row"><span class="lr-review-label">Name:</span> <span class="lr-review-value">${H(Se.name)}</span> <button class="lr-review-edit" onclick="editLeadField('name')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Contact:</span> <span class="lr-review-value">${H(Se.contactMethod)} - ${H(Se.contactValue)}</span> <button class="lr-review-edit" onclick="editLeadField('contact')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Treatment:</span> <span class="lr-review-value">${H(getTreatmentLabel(Se.treatment) || "None specified")}</span> <button class="lr-review-edit" onclick="editLeadField('treatment')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Urgency:</span> <span class="lr-review-value">${H(Se.urgency)}</span> <button class="lr-review-edit" onclick="editLeadField('urgency')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Time:</span> <span class="lr-review-value">${H(Se.time)}</span> <button class="lr-review-edit" onclick="editLeadField('time')">Edit</button></div>\n                    ${Se.note?`<div class="lr-review-row"><span class="lr-review-label">Note:</span> <span class="lr-review-value">${H(Se.note)}</span> <button class="lr-review-edit" onclick="editLeadField('note')">Edit</button></div>`:""}\n                </div>\n                <div class="lr-error-text" id="lr-step-error">You must agree to be contacted to proceed.</div>\n                <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin-bottom: 16px; cursor: pointer;">\n                    <input type="checkbox" id="lr-consent-checkbox" style="margin-top: 3px; accent-color: ${d};">\n                    <span>I agree to be contacted about my booking request. See our <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-privacy-link" style="color: ${d}; text-decoration: underline;">Privacy Policy</a>.</span>\n                </label>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Send Booking Request</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`);
+            o += `\n                <div class="lr-error-text" id="lr-step-error">Please select a day and time.</div>\n                <select id="lr-step-day" class="lr-step-input">${n}</select>\n                <select id="lr-step-time" class="lr-step-input">\n                    <option value="Morning" ${l==="Morning"?"selected":""}>Morning (9am - 12pm)</option>\n                    <option value="Afternoon" ${l==="Afternoon"?"selected":""}>Afternoon (12pm - 3pm)</option>\n                    <option value="Late Afternoon" ${l==="Late Afternoon"?"selected":""}>Late Afternoon (3pm - 5:30pm)</option>\n                </select>\n                <input type="text" id="lr-custom-time" class="lr-step-input" placeholder="Or type a specific time (e.g., Next Tuesday at 3pm)" value="${H(i)}">\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`
+        } else e === "note" ? o += `\n                <div class="lr-step-title" style="margin-bottom: 12px; font-weight: normal; font-size: 14px;">Anything else you'd like us to know?</div>\n                <textarea id="lr-note-input" class="lr-step-input" maxlength="250" placeholder="Optional: Property address, preferred area, or any questions..." rows="3">${H(t)}</textarea>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-skip" onclick="skipNoteStep()">Skip</button>\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                </div>` : e === "review" && (o += `\n                <div class="lr-step-title" style="margin-bottom: 16px;">Please review your request (our team will contact you to confirm):</div>\n                <div style="margin-bottom: 16px;">\n                    <div class="lr-review-row"><span class="lr-review-label">Name:</span> <span class="lr-review-value">${H(Se.name)}</span> <button class="lr-review-edit" onclick="editLeadField('name')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Contact:</span> <span class="lr-review-value">${H(Se.contactMethod)} - ${H(Se.contactValue)}</span> <button class="lr-review-edit" onclick="editLeadField('contact')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Enquiry:</span> <span class="lr-review-value">${H(getTreatmentLabel(Se.treatment) || "None specified")}</span> <button class="lr-review-edit" onclick="editLeadField('treatment')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Timeframe:</span> <span class="lr-review-value">${H(Se.urgency)}</span> <button class="lr-review-edit" onclick="editLeadField('urgency')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Time:</span> <span class="lr-review-value">${H(Se.time)}</span> <button class="lr-review-edit" onclick="editLeadField('time')">Edit</button></div>\n                    ${Se.note?`<div class="lr-review-row"><span class="lr-review-label">Note:</span> <span class="lr-review-value">${H(Se.note)}</span> <button class="lr-review-edit" onclick="editLeadField('note')">Edit</button></div>`:""}\n                </div>\n                <div class="lr-error-text" id="lr-step-error">You must agree to be contacted to proceed.</div>\n                <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin-bottom: 16px; cursor: pointer;">\n                    <input type="checkbox" id="lr-consent-checkbox" style="margin-top: 3px; accent-color: ${d};">\n                    <span>I agree to be contacted about my enquiry. See our <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-privacy-link" style="color: ${d}; text-decoration: underline;">Privacy Policy</a>.</span>\n                </label>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Send Request</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`);
         o += "</div>";
         r.innerHTML = F + `<div class="lr-msg bot" style="max-width: 100%; width: 100%; padding: 0; background: transparent; border: none; box-shadow: none;">${o}</div>`;
         G.insertBefore(r, document.querySelector(".lr-spacer"));
@@ -2172,7 +2171,7 @@
             xe("No problem. How should we contact you?");
             setTimeout(() => Ie("contact", Se.contactMethod), 600)
         } else if (e === "treatment" || e === "urgency") {
-            xe("No problem. Which treatment and timeframe?");
+            xe("No problem. What can we help you with and what's your timeframe?");
             setTimeout(() => Ie("treatment"), 600)
         } else if (e === "time") {
             xe("No problem. When would you like to come in?");
@@ -2261,11 +2260,11 @@
             setTimeout(() => Ie("contact"), 600)
         } else if (Ee === 2) {
             Ee = 3;
-            xe("Got it. What treatment are you interested in, and what's your timeframe?");
+            xe("Got it. What can we help you with, and what's your timeframe?");
             setTimeout(() => Ie("treatment"), 600)
         } else if (Ee === 3) {
             Ee = 4;
-            xe("Almost done! What day and time would you prefer? (The clinic will confirm your exact time.)");
+            xe("Almost done! What day and time would you prefer? (Our team will contact you to confirm.)");
             setTimeout(() => Ie("time"), 600)
         } else if (Ee === 4) {
             Ee = 5;
@@ -2273,7 +2272,7 @@
             setTimeout(() => Ie("note"), 600)
         } else if (Ee === 5) {
             Ee = 6;
-            xe("Please review your booking request below, the clinic will contact you to confirm the time.");
+            xe("Please review your request below, and our team will contact you to confirm.");
             setTimeout(() => Ie("review"), 600)
         } else if (Ee === 6) {
             $ = true;
@@ -2283,7 +2282,7 @@
             }
             const successCard = document.createElement("div");
             successCard.className = "lr-success-card";
-            successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Booking request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. This is a booking request for ${H(Se.time)}, and the clinic will contact you to confirm your appointment time.</div>`;
+            successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. We've received your request for ${H(Se.time)}, and our team will contact you to confirm.</div>`;
             setTimeout(() => {
                 ke(successCard, S, false)
             }, 100);

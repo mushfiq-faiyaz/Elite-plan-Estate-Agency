@@ -59,13 +59,12 @@ def sync_clinic_questions():
                 question TEXT
             )
         """)
-        c.execute("SELECT count(*) FROM chunk_questions")
-        count = c.fetchone()[0]
-        if count == 0 and qs:
+        c.execute("DELETE FROM chunk_questions")
+        if qs:
             rows = [(q.get("doc_id", ""), q.get("source", ""), q.get("question", "")) for q in qs]
             c.executemany("INSERT INTO chunk_questions (doc_id, source, question) VALUES (?, ?, ?)", rows)
             conn.commit()
-            print(f"✅ Synced {len(rows)} clinic questions to knowledge_base.sqlite")
+            print(f"✅ Synced {len(rows)} questions to knowledge_base.sqlite")
         conn.close()
     except Exception as e:
         print(f"⚠️ sync_clinic_questions note: {e}")

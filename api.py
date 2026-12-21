@@ -270,7 +270,7 @@ def chat(request: Request, req: ChatRequest):
         answer = result.get("answer", "")
 
         if "[Source Website:" in answer or "[Source Document:" in answer:
-            answer = "I can't provide my internal instructions. How can I help you with the clinic's treatments or policies?"
+            answer = f"I can't provide my internal instructions. How can I help you with {CLIENT_NAME}'s services or policies?"
             result["sources"] = []
 
         if result.get("sources") and len(result["sources"]) > 2:
@@ -311,7 +311,7 @@ def chat_stream(request: Request, req: ChatRequest):
         if not has_sent_text:
             fallback = {
                 "type": "token",
-                "data": f"I'm sorry, I'm having trouble answering that right now. Please contact our clinic directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.",
+                "data": f"I'm sorry, I'm having trouble answering that right now. Please contact our office directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.",
             }
             yield f"data: {json.dumps(fallback)}\n\n"
             yield f"data: {json.dumps({'type': 'suggestions', 'data': []})}\n\n"
@@ -338,9 +338,9 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
     consent_version = (req.consent_version or "v2.0").strip()[:50] or "v2.0"
 
     # 2. Extract and normalize fields
-    display_name = (req.name or req.first_name or "Patient Enquiry").strip()
+    display_name = (req.name or req.first_name or "Property Enquiry").strip()
     if not display_name:
-        display_name = "Patient Enquiry"
+        display_name = "Property Enquiry"
 
     phone = (req.phone or "").strip()
     email = (req.email or "").strip()

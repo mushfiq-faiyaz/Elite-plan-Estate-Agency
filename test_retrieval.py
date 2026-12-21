@@ -26,4 +26,4 @@ def test_retrieval(question):
 
 if __name__ == "__main__":
     # Test with a complex question
-    test_retrieval("How much is a dental implant and what are the risks?")
+    test_retrieval("What are your sales and landlord fees?")
