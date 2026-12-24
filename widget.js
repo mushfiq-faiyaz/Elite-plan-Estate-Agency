@@ -37,8 +37,8 @@
         form_title: "🚨 Urgent property emergency?",
         form_text: "Smell of gas: leave the property and call 0800 111 999. Fire or danger to life: call 999. Managed repairs:",
         form_note: "Gas smell: 0800 111 999 · Fire or danger to life: 999 · Power cut: 105.",
-        consent_text: "Gas smell: 0800 111 999 · Fire/life danger: 999.",
-        footer_text: "Gas: 0800 111 999 · Emergency: 999"
+        consent_text: "Gas smell: 0800 111 999 · Fire/immediate danger: 999.",
+        footer_text: ""
     };
     new URLSearchParams(window.location.search).get("demo");
     let h = k_cfg.privacyUrl || "https://ranfie.com/privacy/";
@@ -204,7 +204,7 @@
     }
     const q = document.createElement("div");
     q.id = "lr-widget-container";
-    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${renderHeaderLogo()}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Office closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge" id="lr-consent-badge">${H(preparedByLabel)}</div>\n                    <p class="lr-consent-text" id="lr-consent-text">AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. ${H(emergencyCfg.consent_text)} Chats are saved for up to 90 days and can be seen by agency staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-book-visit" class="lr-quick-tool-btn" title="Book or Enquire" aria-label="Book or Enquire">${_}<span>Book / Enquire</span></button>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text" id="lr-footer-warning">AI assistant · Confirm availability &amp; bookings with our team · ${H(emergencyCfg.footer_text)}</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
+    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${renderHeaderLogo()}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Office closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge" id="lr-consent-badge">${H(preparedByLabel)}</div>\n                    <p class="lr-consent-text" id="lr-consent-text">AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. ${H(emergencyCfg.consent_text)} Chats are saved for up to 90 days and can be seen by agency staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-book-visit" class="lr-quick-tool-btn" title="Book or Enquire" aria-label="Book or Enquire">${_}<span>Book / Enquire</span></button>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text" id="lr-footer-warning">AI assistant · Confirm availability &amp; bookings with our team</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
     document.body.appendChild(q);
     const O = document.getElementById("lr-chat-btn");
     const W = document.getElementById("lr-chat-window");
@@ -339,7 +339,7 @@
             const cText = document.getElementById("lr-consent-text");
             if (cText) cText.textContent = `AI assistant, not legal, mortgage or tax advice. Please don't share bank details or ID documents. ${emergencyCfg.consent_text} Chats are saved for up to 90 days and can be seen by agency staff.`;
             const fWarn = document.getElementById("lr-footer-warning");
-            if (fWarn) fWarn.textContent = `AI assistant · Confirm availability & bookings with our team · ${emergencyCfg.footer_text}`;
+            if (fWarn) fWarn.textContent = emergencyCfg.footer_text ? `AI assistant · Confirm availability & bookings with our team · ${emergencyCfg.footer_text}` : "AI assistant · Confirm availability & bookings with our team";
         }
         if (e.portal && e.portal.prepared_by_label) {
             preparedByLabel = e.portal.prepared_by_label;
@@ -1181,7 +1181,7 @@
         return s + `${renderTimestampHtml(n)}</div>`
     }
 
-    function renderEmergencyCardHtml(timeStr) {
+    function renderEmergencyCardHtml(timeStr, customText) {
         const isOpen = D();
         const cleanPhone = (clinicPhone || "").replace(/\s+/g, "");
         const clinicHref = cleanPhone ? j("tel:" + cleanPhone) : "#";
@@ -1202,7 +1202,7 @@
 
         return `<div class="lr-emergency-card">
             <div class="lr-emergency-title">${alertIcon}<span>${H(rawTitle)}</span></div>
-            <div class="lr-emergency-text">${H(emergencyCfg.card_text)}</div>
+            <div class="lr-emergency-text">${H(customText || emergencyCfg.card_text)}</div>
             <div class="lr-emergency-buttons">
                 ${mainBtn}
                 <div class="lr-emergency-sub-row">
@@ -1230,7 +1230,7 @@
         if (opts && opts.isError) {
             o.innerHTML = l + `<div class="lr-msg bot"><div class="lr-msg-text" style="color:red;">${H(t)}</div><div class="lr-msg-footer">${renderTimestampHtml(n)}</div></div>`;
         } else if (opts && opts.emergency) {
-            o.innerHTML = l + `<div class="lr-msg bot lr-msg-emergency">${renderEmergencyCardHtml(n)}</div>`;
+            o.innerHTML = l + `<div class="lr-msg bot lr-msg-emergency">${renderEmergencyCardHtml(n, t)}</div>`;
         } else {
             o.innerHTML = l + `<div class="lr-msg ${roleClass}${isW ? " lr-welcome-msg" : ""}">${he(roleClass,t,n,r)}</div>`;
             roleClass === "bot" && t.includes("|") && o.querySelector(".lr-msg").classList.add("lr-has-table");
@@ -1717,7 +1717,7 @@
             !l || n.includes("I don't have that information") || $ || g.emergency || g.booking_intent || (r = true);
             if (g.emergency) {
                 c.classList.add("lr-msg-emergency");
-                c.innerHTML = renderEmergencyCardHtml(t);
+                c.innerHTML = renderEmergencyCardHtml(t, n);
             } else {
                 c.innerHTML = he("bot", n, t, m, r);
                 n.includes("|") && c.classList.add("lr-has-table")

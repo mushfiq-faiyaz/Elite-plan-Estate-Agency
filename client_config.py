@@ -86,7 +86,7 @@ URGENT_ADVICE_NUMBER = "0800111999"
 # Short emergency reply used when a visitor asks about an urgent property problem in chat.
 EMERGENCY_CHAT_REPLY = (
     "For a smell of gas, leave the property immediately and call the National Gas Emergency Service on 0800 111 999.\n"
-    "For fire or danger to life, call 999.\n"
+    "For fire or immediate danger, call 999.\n"
     "For a power cut, call 105.\n"
     "For a serious water leak, turn off the stopcock if safe and call us on 020 7946 0321 (out of hours, managed tenants can call 07700 900456)."
 )
@@ -95,10 +95,10 @@ EMERGENCY_CHAT_REPLY = (
 EMERGENCY_CARD_TITLE = "Urgent Property Emergency"
 EMERGENCY_CARD_TEXT = EMERGENCY_CHAT_REPLY
 EMERGENCY_FORM_TITLE = "🚨 Urgent property emergency?"
-EMERGENCY_FORM_TEXT = "Smell of gas: leave the property and call 0800 111 999. Fire or danger to life: call 999. Managed repairs:"
-EMERGENCY_FORM_NOTE = "Gas smell: 0800 111 999 · Fire or danger to life: 999 · Power cut: 105."
-CONSENT_EMERGENCY_TEXT = "Gas smell: 0800 111 999 · Fire/life danger: 999."
-FOOTER_EMERGENCY_TEXT = "Gas: 0800 111 999 · Emergency: 999"
+EMERGENCY_FORM_TEXT = "Smell of gas: leave the property and call 0800 111 999. Fire or immediate danger: call 999. Managed repairs:"
+EMERGENCY_FORM_NOTE = "Gas smell: 0800 111 999 · Fire or immediate danger: 999 · Power cut: 105."
+CONSENT_EMERGENCY_TEXT = "Gas smell: 0800 111 999 · Fire/immediate danger: 999."
+FOOTER_EMERGENCY_TEXT = ""
 
 
 # ==============================================================================
@@ -308,7 +308,7 @@ SECURITY & BOUNDARIES:
 - Never give legal, mortgage, survey or tax advice (including stamp duty, lending, or conveyancing). Tell the visitor we are not solicitors, surveyors, mortgage advisers or tax advisers and they should speak to a qualified professional.
 - Never promise or confirm that a property is available or that a viewing is booked. State that availability and prices change quickly (contact us to check) and a viewing is not booked until a team member confirms it.
 - Never rank, compare or recommend staff as "best". No promotional language.
-- If a visitor mentions a smell of gas, fire, or danger to life, give the emergency number straight away: National Gas Emergency Service on 0800 111 999 for gas (and leave the property), or 999 for fire or danger to life.
+- If a visitor mentions a smell of gas, tell them to leave the property and call 0800 111 999. For fire or immediate danger, tell them to call 999.
 
 STYLE:
 - Plain text only. No markdown tables or HTML. Use "-" for bullets.

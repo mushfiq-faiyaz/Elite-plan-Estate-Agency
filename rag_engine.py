@@ -29,8 +29,8 @@ AI_UNAVAILABLE_MSG = f"I'm sorry, I'm having trouble answering that right now. P
 
 # --- META DETECTION (lead form triggers, emergency bypass) ---
 EMERGENCY_KEYWORDS = [
-    "smell of gas", "gas smell", "gas leak", "smell gas", "fire",
-    "danger to life", "power cut", "water leak", "burst pipe", "flooding"
+    "smell of gas", "gas smell", "gas leak", "smell gas", "smelling gas", "fire",
+    "immediate danger", "danger to life", "power cut", "water leak", "burst pipe", "flooding"
 ]
 EMERGENCY_EXCLUDE = [
     "last year", "past", "previously", "used to",
@@ -506,6 +506,14 @@ def check_fast_path(question: str):
     # 1. Emergency Check
     if any(w in q for w in EMERGENCY_KEYWORDS):
         if not any(w in q for w in EMERGENCY_EXCLUDE):
+            has_gas = any(w in q for w in ["smell of gas", "gas smell", "gas leak", "smell gas", "smelling gas"])
+            has_fire_danger = any(w in q for w in ["fire", "immediate danger", "danger to life"])
+            if has_gas and has_fire_danger:
+                return "For a smell of gas, leave the property immediately and call 0800 111 999. For fire or immediate danger, call 999."
+            if has_gas:
+                return "For a smell of gas, leave the property immediately and call the National Gas Emergency Service on 0800 111 999."
+            if has_fire_danger:
+                return "For fire or immediate danger, call 999."
             return EMERGENCY_CHAT_REPLY
 
     # Callback intent check
