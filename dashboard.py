@@ -239,4 +239,4 @@ def remove_lead(lead_id: str, x_dashboard_token: Optional[str] = Header(None), x
 @router.get("/admin")
 @router.get("/admin.html")
 def serve_dashboard():
-    return FileResponse("dashboard.html")
+    return FileResponse("dashboard.html", headers={"Cache-Control": "no-cache, must-revalidate"})

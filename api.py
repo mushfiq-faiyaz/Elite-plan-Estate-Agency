@@ -109,7 +109,7 @@ if _IS_PROD:
         if not o.startswith("http://localhost") and not o.startswith("http://127.0.0.1")
     ]
 else:
-    ALLOWED_ORIGINS = _parsed_origins or ["http://localhost:8000", "http://127.0.0.1:8000"]
+    ALLOWED_ORIGINS = list(dict.fromkeys(_parsed_origins + ["http://localhost:8000", "http://127.0.0.1:8000"]))
 
 
 def _extract_request_origin(request: Request) -> str:
@@ -152,13 +152,13 @@ app.include_router(dashboard_router)
 @app.get("/")
 @app.head("/", include_in_schema=False)
 def serve_index():
-    return FileResponse("test.html")
+    return FileResponse("test.html", headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 @app.get("/widget.js")
 @app.head("/widget.js", include_in_schema=False)
 def serve_widget():
-    return FileResponse("widget.js")
+    return FileResponse("widget.js", headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 @app.get("/config")
