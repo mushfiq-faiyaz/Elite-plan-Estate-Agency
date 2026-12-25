@@ -3389,9 +3389,6 @@
             const emailSubject = encodeURIComponent(`Add Website Info for ${clinicName}: ${ev.query || ""}`);
             const emailBody = encodeURIComponent(`Hi ${portalBrandName},\n\nA visitor asked this on our website, but the assistant didn't have the answer:\n\n"${ev.query || ""}"\n\nPlease add this information to our website assistant:\n\n[Write answer or fee info here]`);
 
-            const chatHistory = Array.isArray(lead.chat_history) ? lead.chat_history : [];
-            const hasChat = chatHistory.length > 0;
-
             return `
                 <div class="qa-item-card">
                     <div>
@@ -3423,9 +3420,6 @@
             if (ev.answer) {
                 ans = escapeHtml(ev.answer.substring(0, 160)) + (ev.answer.length > 160 ? "..." : "");
             }
-
-            const chatHistory = Array.isArray(lead.chat_history) ? lead.chat_history : [];
-            const hasChat = chatHistory.length > 0;
 
             return `
                 <div class="qa-item-card">
