@@ -1283,14 +1283,16 @@
         spacer ? G.insertBefore(container, spacer) : G.appendChild(container);
     }
 
-    function xe(e, t = false) {
+    function xe(e, t = false, isFormStep = false) {
         const n = pe();
-        w.push({
+        const msgObj = {
             role: "assistant",
             content: e,
             time: n,
             isWelcome: t
-        });
+        };
+        if (isFormStep || Ee > 0) msgObj.isFormStep = true;
+        w.push(msgObj);
         be();
         k = w.filter(e => e.role !== "system" && !e.isError && !e.isLimitNotice).map(e => ({
             role: e.role,
@@ -1901,7 +1903,7 @@
         if (fromPopstate !== true && _widgetHistoryDepth > 1) {
             _popWidgetHistory(1);
         }
-        xe("No problem. I'm here if you need anything else.");
+        xe("No problem. I'm here if you need anything else.", false, true);
         setTimeout(() => {
             if (S && S.length > 0) {
                 const e = document.querySelectorAll(".lr-msg-row.bot");
@@ -1929,7 +1931,8 @@
         w.push({
             role: "user",
             content: "Skipped",
-            time: t
+            time: t,
+            isFormStep: true
         });
         Ee = 6;
         xe("Please review your details and confirm below.");
@@ -2247,7 +2250,8 @@
             w.push({
                 role: "user",
                 content: t,
-                time: e
+                time: e,
+                isFormStep: true
             })
         }
         if (Te) {
@@ -2295,6 +2299,14 @@
             G.scrollTop = row.offsetTop - 20;
 
             const patientType = `${Se.contactMethod} | ${Se.urgency} | ${u}`;
+            const preEnquiryChat = w
+                .filter(m => (m.role === "user" || m.role === "assistant") && !m.isWelcome && !m.isError && !m.isLimitNotice && !m.isFormStep && m.content)
+                .map(m => ({
+                    role: m.role,
+                    content: String(m.content),
+                    time: m.time || null
+                }));
+            const chatHistoryPayload = preEnquiryChat.some(m => m.role === "user") ? preEnquiryChat : [];
             fetch(o, {
                 method: "POST",
                 keepalive: true,
@@ -2311,7 +2323,8 @@
                     patient_type: patientType,
                     note: Se.note || null,
                     consent_given: true,
-                    consent_version: CONSENT_VERSION
+                    consent_version: CONSENT_VERSION,
+                    chat_history: chatHistoryPayload
                 })
             }).then(res => {
                 if (!res.ok) throw new Error("Lead submission failed");

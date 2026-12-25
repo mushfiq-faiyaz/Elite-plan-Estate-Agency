@@ -253,6 +253,7 @@ class LeadRequest(BaseModel):
     consent: Optional[bool] = None
     consent_given: Optional[bool] = None
     consent_version: Optional[str] = None
+    chat_history: Optional[List[Dict[str, Any]]] = None
 
 
 @app.get("/health")
@@ -408,6 +409,7 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
         email=lead_data["email"],
         consent_given=True,
         consent_version=consent_version,
+        chat_history=req.chat_history,
     )
 
     # 2. Email notification (non-blocking background task)

@@ -7,6 +7,7 @@ Fail-safe: DB errors log warnings and return fallbacks; never crash the app.
 import os
 import io
 import csv
+import json
 import sqlite3
 import datetime
 import psycopg2
@@ -106,6 +107,8 @@ def init_db():
                 s_cur.execute("ALTER TABLE local_leads ADD COLUMN consent_at TEXT;")
             if "consent_version" not in existing_cols:
                 s_cur.execute("ALTER TABLE local_leads ADD COLUMN consent_version TEXT;")
+            if "chat_history" not in existing_cols:
+                s_cur.execute("ALTER TABLE local_leads ADD COLUMN chat_history TEXT;")
             s_cur.execute("""
                 CREATE TABLE IF NOT EXISTS local_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -156,6 +159,7 @@ def init_db():
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_given BOOLEAN DEFAULT FALSE;")
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;")
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_version TEXT;")
+                    cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS chat_history TEXT;")
                     cur.execute("CREATE INDEX IF NOT EXISTS idx_leads_clinic_id ON leads(clinic_id);")
                     cur.execute("CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);")
 
@@ -184,9 +188,55 @@ def init_db():
     return True
 
 
+def _normalize_chat_history(chat_history):
+    """Sanitize pre-enquiry chat history list into JSON string, or None if no user questions."""
+    if not chat_history or not isinstance(chat_history, list):
+        return None
+    cleaned = []
+    for msg in chat_history[-60:]:
+        if not isinstance(msg, dict):
+            continue
+        role = str(msg.get("role") or "").strip().lower()
+        if role not in ("user", "assistant"):
+            continue
+        content = str(msg.get("content") or "").strip()
+        if not content:
+            continue
+        t = msg.get("time")
+        cleaned.append({
+            "role": role,
+            "content": content[:4000],
+            "time": t if t is not None else "",
+        })
+    if not any(m["role"] == "user" for m in cleaned):
+        return None
+    return json.dumps(cleaned, ensure_ascii=False)
+
+
+def _parse_chat_history(raw_val):
+    """Parse stored chat_history JSON string into a list of message dicts."""
+    if not raw_val:
+        return []
+    try:
+        parsed = json.loads(raw_val) if isinstance(raw_val, str) else raw_val
+        if not isinstance(parsed, list):
+            return []
+        return [
+            {
+                "role": m.get("role"),
+                "content": m.get("content", ""),
+                "time": m.get("time", ""),
+            }
+            for m in parsed
+            if isinstance(m, dict) and m.get("role") in ("user", "assistant") and m.get("content")
+        ]
+    except Exception:
+        return []
+
+
 def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None,
                 preferred_time=None, patient_type=None, notes=None, phone=None, email=None,
-                consent_given=False, consent_at=None, consent_version=None):
+                consent_given=False, consent_at=None, consent_version=None, chat_history=None):
     """
     Insert a lead into Postgres and SQLite fallback.
     Returns dict(id, created_at) on success, or fallback ID.
@@ -203,6 +253,7 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
     c_given = consent_given is True
     c_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if c_given else None
     c_ver = ((consent_version or "").strip()[:50] or None) if c_given else None
+    chat_json = _normalize_chat_history(chat_history)
 
     lead_id = None
     created_at_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -217,14 +268,14 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
                         INSERT INTO leads (
                             clinic_id, first_name, name, contact, contact_type,
                             phone, email, treatment, preferred_time, patient_type, notes,
-                            consent_given, consent_at, consent_version, status
+                            consent_given, consent_at, consent_version, chat_history, status
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'new')
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'new')
                         RETURNING id, created_at
                     """, (
                         clinic_id, display_name, display_name, contact_val, c_type,
                         phone_clean, email_clean, treat, time_val, p_type, note_val,
-                        c_given, c_at, c_ver
+                        c_given, c_at, c_ver, chat_json
                     ))
                     row = cur.fetchone()
                     if row:
@@ -251,13 +302,13 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
                 INSERT OR REPLACE INTO local_leads (
                     id, name, phone, email, treatment,
                     preferred_time, patient_type, note, status, created_at, ip_hash,
-                    consent_given, consent_at, consent_version
+                    consent_given, consent_at, consent_version, chat_history
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, '', ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, '', ?, ?, ?, ?)
             """, (
                 lead_id, display_name, phone_clean, email_clean,
                 treat, time_val, p_type, note_val, created_at_iso,
-                1 if c_given else 0, c_at, c_ver
+                1 if c_given else 0, c_at, c_ver, chat_json
             ))
             s_conn.commit()
     except Exception as e:
@@ -280,7 +331,7 @@ def get_leads(clinic_id):
                     cur.execute("""
                         SELECT id, first_name, name, contact, contact_type,
                                phone, email, treatment, preferred_time, patient_type,
-                               notes, consent_given, consent_at, consent_version, status, created_at
+                               notes, consent_given, consent_at, consent_version, chat_history, status, created_at
                         FROM leads
                         WHERE clinic_id = %s
                         ORDER BY created_at DESC
@@ -313,6 +364,7 @@ def get_leads(clinic_id):
                             "consent_given": bool(r.get("consent_given")),
                             "consent_at": to_utc_iso(r["consent_at"]) if r.get("consent_at") else "",
                             "consent_version": r.get("consent_version") or "",
+                            "chat_history": _parse_chat_history(r.get("chat_history")),
                             "status": (r["status"] or "new").lower(),
                             "created": to_utc_iso(r["created_at"]),
                             "created_at": to_utc_iso(r["created_at"]),
@@ -331,7 +383,7 @@ def get_leads(clinic_id):
             s_cur = s_conn.cursor()
             s_cur.execute("""
                 SELECT id, name, phone, email, treatment, preferred_time, patient_type, note, status, created_at,
-                       consent_given, consent_at, consent_version
+                       consent_given, consent_at, consent_version, chat_history
                 FROM local_leads
                 ORDER BY created_at DESC
                 LIMIT 100
@@ -358,6 +410,7 @@ def get_leads(clinic_id):
                         "consent_given": bool(r[10]),
                         "consent_at": to_utc_iso(r[11]) if r[11] else "",
                         "consent_version": r[12] or "",
+                        "chat_history": _parse_chat_history(r[13]),
                         "status": (r[8] or "new").lower(),
                         "created": to_utc_iso(r[9]),
                         "created_at": to_utc_iso(r[9]),
