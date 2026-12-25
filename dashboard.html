@@ -1923,6 +1923,43 @@
             gap: 14px;
             background: var(--bg-page);
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(192, 160, 96, 0.28) transparent;
+        }
+        .lead-chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        .lead-chat-body::-webkit-scrollbar-track {
+            background: transparent;
+            margin: 8px 0;
+        }
+        .lead-chat-body::-webkit-scrollbar-button {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        .lead-chat-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            transition: background 0.2s ease;
+        }
+        .lead-chat-body:hover::-webkit-scrollbar-thumb {
+            background: rgba(192, 160, 96, 0.42);
+        }
+        .lead-chat-body::-webkit-scrollbar-thumb:hover {
+            background: rgba(192, 160, 96, 0.72);
+        }
+        body.theme-light .lead-chat-body {
+            scrollbar-color: rgba(24, 24, 27, 0.2) transparent;
+        }
+        body.theme-light .lead-chat-body::-webkit-scrollbar-thumb {
+            background: rgba(24, 24, 27, 0.14);
+        }
+        body.theme-light .lead-chat-body:hover::-webkit-scrollbar-thumb {
+            background: rgba(173, 143, 80, 0.45);
+        }
+        body.theme-light .lead-chat-body::-webkit-scrollbar-thumb:hover {
+            background: rgba(173, 143, 80, 0.75);
         }
         .lead-chat-empty {
             margin: auto;
