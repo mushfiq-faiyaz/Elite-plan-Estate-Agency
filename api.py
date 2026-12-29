@@ -12,9 +12,19 @@ import secrets
 from rag_engine import ask_bot, stream_bot, warm_up as warm_up_rag
 from llm_client import warm_up_clients
 from dashboard import router as dashboard_router
-from leads_db import init_db, insert_lead, cleanup_old_leads
+from leads_db import init_db, insert_lead, cleanup_old_leads, is_gap_event
 from email_alerts import send_lead_alert
 from security import get_client_ip
+from relayops import (
+    init_metrics as init_relayops_metrics,
+    heartbeat_loop as relayops_heartbeat_loop,
+    chat_started as relayops_chat_started,
+    chat_finished as relayops_chat_finished,
+    lead_collected as relayops_lead_collected,
+    record_error as relayops_record_error,
+    send_report_sync as relayops_send_report_sync,
+    trigger_report_background as relayops_trigger_report,
+)
 from datetime import datetime, timezone
 import os
 import re
@@ -81,13 +91,20 @@ async def lifespan(app):
         cleanup_old_leads(90)
     except Exception as e:
         print(f"⚠️ DB startup note: {e}")
+    init_relayops_metrics()
     cleanup_task = asyncio.create_task(_daily_cleanup_loop())
+    relayops_task = asyncio.create_task(relayops_heartbeat_loop())
     try:
         yield
     finally:
         cleanup_task.cancel()
+        relayops_task.cancel()
         try:
             await cleanup_task
+        except asyncio.CancelledError:
+            pass
+        try:
+            await relayops_task
         except asyncio.CancelledError:
             pass
 
@@ -262,10 +279,18 @@ def health():
     return {"status": "ok"}
 
 
+def _session_key(request: Request) -> str:
+    ip = get_client_ip(request)
+    ua = (request.headers.get("user-agent") or "")[:80]
+    return f"{ip}|{ua}"
+
+
 @app.post("/chat")
 @limiter.limit(RATE_LIMIT_CHAT_PER_MIN)
 def chat(request: Request, req: ChatRequest):
     _verify_widget_access(request, require_token=True)
+    session_key = _session_key(request)
+    relayops_chat_started(session_key)
     try:
         result = ask_bot(req.message, req.history, req.callback_offered or False, req.already_shown)
         answer = result.get("answer", "")
@@ -278,9 +303,15 @@ def chat(request: Request, req: ChatRequest):
             result["sources"] = result["sources"][:2]
 
         result["answer"] = answer
+        unanswered = req.message if (is_gap_event("", answer) or result.get("offer_callback")) else None
+        relayops_chat_finished(session_key, answered=True, unanswered_question=unanswered)
+        relayops_trigger_report()
         return result
     except Exception as e:
         print(f"❌ Chat exception: {e}")
+        relayops_record_error(f"Chat error: {e}")
+        relayops_chat_finished(session_key, answered=False)
+        relayops_trigger_report()
         return {"answer": "Sorry, an error occurred.", "sources": [], "suggestions": []}
 
 
@@ -288,34 +319,48 @@ def chat(request: Request, req: ChatRequest):
 @limiter.limit(RATE_LIMIT_CHAT_PER_MIN)
 def chat_stream(request: Request, req: ChatRequest):
     _verify_widget_access(request, require_token=True)
+    session_key = _session_key(request)
+    relayops_chat_started(session_key)
 
     def event_generator():
         has_sent_text = False
+        full_text = ""
+        had_error = False
 
-        for event in stream_bot(req.message, req.history, req.callback_offered or False, req.already_shown):
-            if event["type"] == "sources":
-                if event.get("data") and len(event["data"]) > 2:
-                    event["data"] = event["data"][:2]
-            elif event["type"] == "token":
-                if "[Source Website:" in event["data"]:
-                    event["data"] = event["data"].split("[Source Website:")[0]
-                if "[Source Document:" in event["data"]:
-                    event["data"] = event["data"].split("[Source Document:")[0]
+        try:
+            for event in stream_bot(req.message, req.history, req.callback_offered or False, req.already_shown):
+                if event["type"] == "sources":
+                    if event.get("data") and len(event["data"]) > 2:
+                        event["data"] = event["data"][:2]
+                elif event["type"] == "token":
+                    if "[Source Website:" in event["data"]:
+                        event["data"] = event["data"].split("[Source Website:")[0]
+                    if "[Source Document:" in event["data"]:
+                        event["data"] = event["data"].split("[Source Document:")[0]
 
-                if event["data"] == "":
-                    continue
+                    if event["data"] == "":
+                        continue
 
-                has_sent_text = True
+                    has_sent_text = True
+                    full_text += event["data"]
 
-            yield f"data: {json.dumps(event)}\n\n"
+                yield f"data: {json.dumps(event)}\n\n"
 
-        if not has_sent_text:
-            fallback = {
-                "type": "token",
-                "data": f"I'm sorry, I'm having trouble answering that right now. Please contact our office directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.",
-            }
-            yield f"data: {json.dumps(fallback)}\n\n"
-            yield f"data: {json.dumps({'type': 'suggestions', 'data': []})}\n\n"
+            if not has_sent_text:
+                fallback = {
+                    "type": "token",
+                    "data": f"I'm sorry, I'm having trouble answering that right now. Please contact our office directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.",
+                }
+                yield f"data: {json.dumps(fallback)}\n\n"
+                yield f"data: {json.dumps({'type': 'suggestions', 'data': []})}\n\n"
+        except Exception as e:
+            had_error = True
+            relayops_record_error(f"Stream error: {e}")
+            raise
+        finally:
+            unanswered = req.message if (not has_sent_text or is_gap_event("", full_text)) else None
+            relayops_chat_finished(session_key, answered=(not had_error), unanswered_question=unanswered)
+            relayops_trigger_report()
 
     return StreamingResponse(
         event_generator(),
@@ -414,6 +459,12 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
 
     # 2. Email notification (non-blocking background task)
     background_tasks.add_task(send_lead_alert, LEAD_NOTIFY_EMAIL, lead_data)
+
+    if db_res is not None:
+        relayops_lead_collected()
+    else:
+        relayops_record_error("Lead DB save failed")
+    background_tasks.add_task(relayops_send_report_sync)
 
     lead_id = db_res["id"] if db_res else "ok"
 

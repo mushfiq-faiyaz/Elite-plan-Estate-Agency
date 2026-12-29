@@ -18,8 +18,8 @@
     let p = "#ffffff";
     let m = "#1f2937";
     let g = "";
-    let clinicPhone = "";
-    let clinicEmail = "";
+    let clinicPhone = k_cfg.clinicPhone || "020 7946 0321";
+    let clinicEmail = k_cfg.clinicEmail || "hello@maplekey.example.co.uk";
     let logoUrl = null;
     let openDays = [1, 2, 3, 4, 5, 6];
     let openHour = 9;
@@ -295,7 +295,7 @@
     Y.onclick = () => {
         ce()
     };
-    fetch(r).then(e => e.ok ? e.json() : Promise.reject(e.status)).then(e => {
+    const _configPromise = fetch(r).then(e => e.ok ? e.json() : Promise.reject(e.status)).then(e => {
         if (e.widget_token && !l) l = e.widget_token;
         if (e.client_name) {
             i = e.client_name;
@@ -1769,6 +1769,11 @@
             _finishGeneration(genId);
         }
         try {
+            if (!l) {
+                try {
+                    await _configPromise;
+                } catch (_) {}
+            }
             const fetchOpts = {
                 method: "POST",
                 headers: {
@@ -1855,7 +1860,9 @@
             if (genId !== _generationId || (err && err.name === "AbortError")) return;
             console.error(err);
             const errTime = pe();
-            const errText = `I'm sorry, I'm having trouble connecting right now. Please contact our office directly on ${clinicPhone} or email ${clinicEmail}.`;
+            const safePhone = clinicPhone || "020 7946 0321";
+            const safeEmail = clinicEmail || "hello@maplekey.example.co.uk";
+            const errText = `I'm sorry, I'm having trouble connecting right now. Please contact our office directly on ${safePhone} or email ${safeEmail}.`;
             c.innerHTML = `<div class="lr-msg-text" style="color:red;">${errText}</div><div class="lr-msg-footer">${renderTimestampHtml(errTime)}</div>`;
             w.push({
                 role: "assistant",
@@ -2330,7 +2337,7 @@
                     time: m.time || null
                 }));
             const chatHistoryPayload = preEnquiryChat.some(m => m.role === "user") ? preEnquiryChat : [];
-            fetch(o, {
+            (_configPromise ? _configPromise.catch(() => {}) : Promise.resolve()).then(() => fetch(o, {
                 method: "POST",
                 keepalive: true,
                 headers: {
@@ -2349,7 +2356,7 @@
                     consent_version: CONSENT_VERSION,
                     chat_history: chatHistoryPayload
                 })
-            }).then(res => {
+            })).then(res => {
                 if (!res.ok) throw new Error("Lead submission failed");
             }).catch(err => {
                 console.error("Lead submission error:", err);

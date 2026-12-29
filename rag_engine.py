@@ -18,6 +18,7 @@ from client_config import (
 from llm_client import call_llm, stream_llm
 from security import is_blocked, SAFE_REPLY
 from leads_db import log_event, is_gap_event
+from relayops import record_error as relayops_record_error
 
 load_dotenv()
 
@@ -876,6 +877,7 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
 
         except Exception as e:
             print(f"⚠️ Stream exception: {e}")
+            relayops_record_error(f"Stream exception: {e}")
             fallback_val = _multi_part_fallback(fixed_question) if not full_response.strip() else None
             if fallback_val:
                 yield {"type": "token", "data": fallback_val}
@@ -891,6 +893,7 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
 
     except Exception as e:
         print(f"⚠️ Stream top-level exception: {e}")
+        relayops_record_error(f"Stream top-level exception: {e}")
         yield {"type": "offer_callback", "data": False}
         yield {"type": "token", "data": AI_UNAVAILABLE_MSG}
         yield {"type": "suggestions", "data": []}
