@@ -728,6 +728,7 @@
     let _baseViewportH = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || window.innerHeight;
     let _wasKbOpen = false;
     let _scrollReplyToStartEl = null;
+    let _refreshReplySpacer = null;
 
     function _isMobileView() {
         return window.innerWidth <= 480;
@@ -779,6 +780,7 @@
         } else if (!isKbOpen && _wasKbOpen) {
             if (_scrollReplyToStartEl && G.contains(_scrollReplyToStartEl)) {
                 requestAnimationFrame(() => {
+                    if (typeof _refreshReplySpacer === "function") _refreshReplySpacer();
                     G.scrollTop = Math.max(0, _scrollReplyToStartEl.offsetTop - 16);
                 });
             }
@@ -1629,16 +1631,6 @@
         be();
         _scrollReplyToStartEl = i;
         const a = document.getElementById("lr-messages");
-        setTimeout(() => {
-            if (_scrollReplyToStartEl === i) {
-                a.scrollTop = Math.max(0, i.offsetTop - 16);
-            }
-        }, 50);
-        setTimeout(() => {
-            if (_scrollReplyToStartEl === i) {
-                a.scrollTop = Math.max(0, i.offsetTop - 16);
-            }
-        }, 250);
         const s = document.createElement("div");
         s.className = "lr-msg-row bot";
         const c = document.createElement("div");
@@ -1656,6 +1648,31 @@
         d.className = "lr-spacer";
         G.appendChild(s);
         G.appendChild(d);
+
+        function _updateReplySpacer() {
+            if (!d || !d.isConnected || !a || !a.contains(i) || !a.contains(s)) return;
+            const targetTop = Math.max(0, i.offsetTop - 16);
+            const cs = getComputedStyle(a);
+            const paddingBottom = parseFloat(cs.paddingBottom) || 0;
+            const rowGap = parseFloat(cs.rowGap || cs.gap) || 12;
+            const contentBottom = s.offsetTop + s.offsetHeight;
+            const needed = a.clientHeight - (contentBottom - targetTop + rowGap + paddingBottom);
+            d.style.minHeight = Math.max(20, Math.ceil(needed)) + "px";
+        }
+        _refreshReplySpacer = _updateReplySpacer;
+
+        function _scrollUserMsgToTop() {
+            if (_scrollReplyToStartEl !== i || !a.contains(i)) return;
+            _updateReplySpacer();
+            const targetTop = Math.max(0, i.offsetTop - 16);
+            if (Math.abs(a.scrollTop - targetTop) > 2) {
+                a.scrollTop = targetTop;
+            }
+        }
+        _updateReplySpacer();
+        requestAnimationFrame(_scrollUserMsgToTop);
+        setTimeout(_scrollUserMsgToTop, 50);
+        setTimeout(_scrollUserMsgToTop, 250);
         let p = "";
         let m = [];
         let g = {
@@ -1693,7 +1710,8 @@
                     if (count > 0) {
                         _typeCarry -= count;
                         b += x.splice(0, count).join("");
-                        el && (el.innerHTML = ge(b))
+                        el && (el.innerHTML = ge(b));
+                        _updateReplySpacer();
                     }
                     requestAnimationFrame(step)
                 } else {
@@ -1732,6 +1750,7 @@
                 n.includes("|") && c.classList.add("lr-has-table")
             }
             g.booking_intent ? S = f : !g.emergency && f.length > 0 && ke(c, f, r);
+            _updateReplySpacer();
             if (isLimitReached()) {
                 setTimeout(() => {
                     showLimitReached();
@@ -1845,6 +1864,7 @@
                 isError: true
             });
             be();
+            _updateReplySpacer();
             _finishGeneration(genId);
         }
     }
