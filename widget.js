@@ -951,6 +951,8 @@
         _msgQueue = [];
         sessionStorage.removeItem("ranfie_chat_log");
         sessionStorage.removeItem("lead_offered");
+        _scrollReplyToStartEl = null;
+        _refreshReplySpacer = null;
         w = [];
         k = [];
         v = 0;
@@ -1405,7 +1407,9 @@
             const r = document.createElement("div");
             r.className = "lr-spacer";
             G.appendChild(r);
-            w = [];
+            _scrollReplyToStartEl = null;
+        _refreshReplySpacer = null;
+        w = [];
             if (isLimitReached()) {
                 showLimitReached();
             } else {
@@ -1623,13 +1627,14 @@
         } else {
             i = ue("user", e, t);
         }
+        const isFirstUserMsg = !w.some(m => m.role === "user");
         w.push({
             role: "user",
             content: e,
             time: t
         });
         be();
-        _scrollReplyToStartEl = i;
+        _scrollReplyToStartEl = isFirstUserMsg ? null : i;
         const a = document.getElementById("lr-messages");
         const s = document.createElement("div");
         s.className = "lr-msg-row bot";
@@ -1650,7 +1655,7 @@
         G.appendChild(d);
 
         function _updateReplySpacer() {
-            if (!d || !d.isConnected || !a || !a.contains(i) || !a.contains(s)) return;
+            if (isFirstUserMsg || !d || !d.isConnected || !a || !a.contains(i) || !a.contains(s)) return;
             const targetTop = Math.max(0, i.offsetTop - 16);
             const cs = getComputedStyle(a);
             const paddingBottom = parseFloat(cs.paddingBottom) || 0;
@@ -1659,20 +1664,24 @@
             const needed = a.clientHeight - (contentBottom - targetTop + rowGap + paddingBottom);
             d.style.minHeight = Math.max(20, Math.ceil(needed)) + "px";
         }
-        _refreshReplySpacer = _updateReplySpacer;
+        _refreshReplySpacer = isFirstUserMsg ? null : _updateReplySpacer;
 
         function _scrollUserMsgToTop() {
-            if (_scrollReplyToStartEl !== i || !a.contains(i)) return;
+            if (isFirstUserMsg || _scrollReplyToStartEl !== i || !a.contains(i)) return;
             _updateReplySpacer();
             const targetTop = Math.max(0, i.offsetTop - 16);
             if (Math.abs(a.scrollTop - targetTop) > 2) {
                 a.scrollTop = targetTop;
             }
         }
-        _updateReplySpacer();
-        requestAnimationFrame(_scrollUserMsgToTop);
-        setTimeout(_scrollUserMsgToTop, 50);
-        setTimeout(_scrollUserMsgToTop, 250);
+        if (isFirstUserMsg) {
+            a.scrollTop = 0;
+        } else {
+            _updateReplySpacer();
+            requestAnimationFrame(_scrollUserMsgToTop);
+            setTimeout(_scrollUserMsgToTop, 50);
+            setTimeout(_scrollUserMsgToTop, 250);
+        }
         let p = "";
         let m = [];
         let g = {
